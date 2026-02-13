@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mensaje Especial</title>
+
+<style>
+:root{
+  --main:#ff4f7b;
+  --secondary:#ff9a9e;
+  --bg1:#ff758c;
+  --bg2:#ff7eb3;
+  --glass:rgba(255,255,255,0.18);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',system-ui,sans-serif;
+}
+
+body{
+  height:100vh;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+/* FONDO ANIMADO */
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 20% 30%,rgba(255,255,255,.25),transparent 40%),
+    radial-gradient(circle at 80% 70%,rgba(255,255,255,.18),transparent 45%);
+  animation:bgMove 8s ease-in-out infinite alternate;
+}
+
+@keyframes bgMove{
+  from{transform:translateY(0);}
+  to{transform:translateY(-20px);}
+}
+
+/* CARD */
+.app{
+  position:relative;
+  width:92%;
+  max-width:380px;
+  padding:28px 24px 32px;
+  background:var(--glass);
+  backdrop-filter:blur(14px);
+  border-radius:28px;
+  text-align:center;
+  box-shadow:0 25px 50px rgba(0,0,0,.25);
+  animation:pop 1.2s ease;
+}
+
+@keyframes pop{
+  from{opacity:0;transform:scale(.85);}
+  to{opacity:1;transform:scale(1);}
+}
+
+.app h1{
+  color:#fff;
+  font-size:1.9rem;
+  margin-bottom:10px;
+}
+
+.app p{
+  color:#fff;
+  font-size:1.05rem;
+  min-height:72px;
+  line-height:1.5;
+}
+
+/* BOTONES */
+.buttons{
+  display:flex;
+  gap:14px;
+  margin-top:22px;
+}
+
+button{
+  flex:1;
+  padding:14px 0;
+  border:none;
+  border-radius:999px;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.start{
+  background:#fff;
+  color:var(--main);
+}
+
+.repeat{
+  background:rgba(255,255,255,.25);
+  color:#fff;
+  display:none;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+/* CORAZONES */
+.heart{
+  position:absolute;
+  bottom:-30px;
+  color:#fff;
+  animation:float linear forwards;
+}
+
+@keyframes float{
+  to{
+    transform:translateY(-120vh) scale(1.6);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1 id="title">Un mensaje para ti 💗</h1>
+  <p id="text"></p>
+
+  <div class="buttons">
+    <button class="start" onclick="start()">Iniciar</button>
+    <button class="repeat" onclick="repeat()">Repetir 🔁</button>
+  </div>
+</div>
+
+<script>
+const messages = [
+  "A veces las palabras llegan tarde...",
+  "pero los sentimientos siempre esperan.",
+  "Este pequeño detalle es para ti.",
+  "Porque te lo mereces más de lo que crees 💖"
+];
+
+let i = 0, j = 0, typing = false;
+const text = document.getElementById("text");
+const title = document.getElementById("title");
+const startBtn = document.querySelector(".start");
+const repeatBtn = document.querySelector(".repeat");
+
+function start(){
+  if(typing) return;
+  typing = true;
+  startBtn.style.display = "none";
+  repeatBtn.style.display = "none";
+  title.textContent = "Leyendo...";
+  type();
+  hearts = setInterval(createHeart, 350);
+}
+
+function type(){
+  if(i < messages.length){
+    if(j < messages[i].length){
+      text.textContent += messages[i][j++];
+      setTimeout(type,45);
+    }else{
+      setTimeout(()=>{
+        text.textContent = "";
+        j = 0;
+        i++;
+        type();
+      },1400);
+    }
+  }else{
+    finish();
+  }
+}
+
+function finish(){
+  clearInterval(hearts);
+  title.textContent = "Gracias por leer, las quiero mucho💕";
+  repeatBtn.style.display = "block";
+  typing = false;
+}
+
+function repeat(){
+  clearInterval(hearts);
+  i = 0; j = 0;
+  text.textContent = "";
+  title.textContent = "Un mensaje para ti 💗";
+  startBtn.style.display = "block";
+  repeatBtn.style.display = "none";
+}
+
+function createHeart(){
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤";
+  h.style.left = Math.random()*100 + "vw";
+  h.style.fontSize = 14 + Math.random()*18 + "px";
+  h.style.animationDuration = 3 + Math.random()*3 + "s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+}
+</script>
+
+</body>
+</html>
